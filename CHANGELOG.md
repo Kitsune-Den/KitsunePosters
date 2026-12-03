@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.1 (2026-12-03)
+
+Runs on game V3.5. Nothing else changed.
+
+- Game V3.5 removed `Log.Error(string)`, `Log.Error(string, object[])` and
+  `Log.Exception(Exception)`. A DLL built against V3.4 throws `Method not found`
+  when the game initialises the mod, so the mod loaded and then did nothing.
+  Error logging now goes through `UnityEngine.Debug`, which reaches the same log
+  sink on every version, so this one build serves V3.2, V3.4 and V3.5.
+
 ## 1.5.0 (2026-11-13)
 
 - Posters can show image files from your own PC, no hosting needed. Drop a PNG or JPG into `%APPDATA%\7DaysToDie\KitsunePosters\Images`, then type its file name (`cat.png`) on a poster instead of a link. `fit`, `stretch`, `flip` and tiling work the same as with links. File names can't contain spaces.
