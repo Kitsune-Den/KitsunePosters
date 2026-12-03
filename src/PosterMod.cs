@@ -17,7 +17,7 @@ namespace KitsunePosters
             var refresh = AccessTools.Method(typeof(TEFeatureSignable), "RefreshTextMesh");
             if (refresh == null)
             {
-                Log.Error("[KitsunePosters] TEFeatureSignable.RefreshTextMesh not found - mod disabled.");
+                KLog.Error("[KitsunePosters] TEFeatureSignable.RefreshTextMesh not found - mod disabled.");
                 return;
             }
             harmony.Patch(refresh, postfix: new HarmonyMethod(typeof(SignRefreshPatch), nameof(SignRefreshPatch.Postfix)));
