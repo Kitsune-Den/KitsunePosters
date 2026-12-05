@@ -58,9 +58,10 @@ public static class BuildPosters
 
         // Ghost mat for graffiti: Standard in Fade mode, faint, so the empty
         // block can be found. PosterSurface clones the Board's material for the
-        // image quad (color reset to white), so the SAME Fade material is what
-        // keeps the sprayed PNG's transparency - don't change one without the
-        // other. Fade keywords must be baked here or the bundle strips them.
+        // image quad (color reset to white) and then switches it to opaque or
+        // cutout for the picture it shows (see PosterSurface.SetGraffitiBlend);
+        // Fade stays only as the fallback for a bundle without the cutout mat.
+        // Fade keywords must be baked here or the bundle strips them.
         var ghost = new Material(Shader.Find("Standard")) { name = "GraffitiGhost" };
         ghost.SetFloat("_Mode", 2f); // Fade
         ghost.SetOverrideTag("RenderType", "Transparent");
@@ -74,6 +75,26 @@ public static class BuildPosters
         ghost.color = new Color(0.55f, 0.75f, 0.85f, 0.18f);
         ghost.SetFloat("_Glossiness", 0f);
         AssetDatabase.CreateAsset(ghost, Dir + "/GraffitiGhost.mat");
+
+        // Cutout mat for graffiti: a see-through PNG drawn as Standard Cutout,
+        // which the game lights in its deferred pass like the posters, shadows
+        // included (Fade gets none). Nothing draws with it: each graffiti prefab
+        // carries it on a disabled "CutoutMaterial" renderer, so the bundle
+        // keeps Standard's _ALPHATEST_ON variants and the DLL can tell the
+        // bundle has them. PosterSurface switches the quad's keywords to match.
+        var cutout = new Material(Shader.Find("Standard")) { name = "GraffitiCutout" };
+        cutout.SetFloat("_Mode", 1f); // Cutout
+        cutout.SetOverrideTag("RenderType", "TransparentCutout");
+        cutout.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+        cutout.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+        cutout.SetInt("_ZWrite", 1);
+        cutout.EnableKeyword("_ALPHATEST_ON");
+        cutout.DisableKeyword("_ALPHABLEND_ON");
+        cutout.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        cutout.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+        cutout.SetFloat("_Cutoff", 0.5f);
+        cutout.SetFloat("_Glossiness", 0.08f);
+        AssetDatabase.CreateAsset(cutout, Dir + "/GraffitiCutout.mat");
 
         // Sign text material: the built-in font material draws over everything
         // (ZTest Always), which leaks poster URLs through walls. Our shader is
@@ -89,12 +110,12 @@ public static class BuildPosters
         // Graffiti: near-flat ghost panes; the DLL hides them once an image shows.
         foreach (var (name, w, h) in GraffitiSizes)
         {
-            MakePrefab(name, w, h, ghost, 0.02f, text);
+            MakePrefab(name, w, h, ghost, 0.02f, text, cutout);
         }
         WriteBundle();
     }
 
-    private static void MakePrefab(string name, float w, float h, Material mat, float thickness, Material textMat)
+    private static void MakePrefab(string name, float w, float h, Material mat, float thickness, Material textMat, Material cutoutMat = null)
     {
         var root = new GameObject(name);
 
@@ -136,6 +157,18 @@ public static class BuildPosters
         tm.alignment = TextAlignment.Center;
         tm.color = new Color(0.88f, 0.85f, 0.8f); // light on the dark board
         textGo.GetComponent<MeshRenderer>().sharedMaterial = textMat;
+
+        if (cutoutMat != null)
+        {
+            // Never drawn: carries the cutout material into the bundle (see Build).
+            var holder = new GameObject("CutoutMaterial");
+            holder.transform.SetParent(root.transform, false);
+            holder.AddComponent<MeshFilter>();
+            var mr = holder.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = cutoutMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.enabled = false;
+        }
 
         PrefabUtility.SaveAsPrefabAsset(root, $"{Dir}/{name}.prefab");
         Object.DestroyImmediate(root);

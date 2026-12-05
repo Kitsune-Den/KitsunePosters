@@ -207,9 +207,128 @@ namespace KitsunePosters
                 quad.transform.localScale = new Vector3(w, h, 1f);
                 SetQuadUv(quad, u0, v0, uSize, vSize);
                 var renderer = quad.GetComponent<MeshRenderer>();
-                renderer.material.mainTexture = _tex;
+                var mat = renderer.material;
+                mat.mainTexture = _tex;
+                if (_hideBoard)
+                {
+                    SetGraffitiBlend(mat, !HasTransparency(_tex) ? GraffitiBlend.Opaque
+                        : HasCutout(mesh.transform) ? GraffitiBlend.Cutout : GraffitiBlend.Fade);
+                }
                 renderer.enabled = true;
             }
+        }
+
+        // The poster board's gloss (BuildPosters.cs), so an opaque graffiti
+        // image shades exactly like the same image on a poster.
+        private const float PosterGloss = 0.08f;
+
+        private enum GraffitiBlend { Opaque, Cutout, Fade }
+
+        /// <summary>
+        /// Graffiti quads clone the ghost board's Fade material. A Fade (queue
+        /// 3000) material is drawn in the forward pass, after the game's
+        /// deferred lighting, and receives no shadows: under a low sun, with
+        /// tree and building shadows across the wall, graffiti read up to 1.86
+        /// times as bright as the same image on a poster (measured with
+        /// tools/look-test.sh, docs/testing/graffiti-lighting.md). Opaque and
+        /// Cutout both go through the deferred pass with the posters, so an
+        /// image with no see-through pixels goes opaque, exactly like a poster,
+        /// and one with see-through pixels goes Cutout: lit the same, at the
+        /// price of hard edges (a pixel is shown or not, at alpha 0.5). Fade is
+        /// left only for a bundle too old to carry the cutout variants. The
+        /// opaque variant of Standard is in every bundle (PosterBoard uses it).
+        /// </summary>
+        private static void SetGraffitiBlend(Material _mat, GraffitiBlend _blend)
+        {
+            switch (_blend)
+            {
+                case GraffitiBlend.Fade:
+                    _mat.SetFloat("_Mode", 2f);
+                    _mat.SetOverrideTag("RenderType", "Transparent");
+                    _mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    _mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    _mat.SetInt("_ZWrite", 0);
+                    _mat.DisableKeyword("_ALPHATEST_ON");
+                    _mat.EnableKeyword("_ALPHABLEND_ON");
+                    _mat.SetFloat("_Glossiness", 0f);
+                    _mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    break;
+                case GraffitiBlend.Cutout:
+                    _mat.SetFloat("_Mode", 1f);
+                    _mat.SetOverrideTag("RenderType", "TransparentCutout");
+                    _mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                    _mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+                    _mat.SetInt("_ZWrite", 1);
+                    _mat.DisableKeyword("_ALPHABLEND_ON");
+                    _mat.EnableKeyword("_ALPHATEST_ON");
+                    _mat.SetFloat("_Cutoff", 0.5f);
+                    _mat.SetFloat("_Glossiness", PosterGloss);
+                    _mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                    break;
+                default:
+                    _mat.SetFloat("_Mode", 0f);
+                    _mat.SetOverrideTag("RenderType", "");
+                    _mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                    _mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+                    _mat.SetInt("_ZWrite", 1);
+                    _mat.DisableKeyword("_ALPHABLEND_ON");
+                    _mat.DisableKeyword("_ALPHATEST_ON");
+                    _mat.SetFloat("_Glossiness", PosterGloss);
+                    _mat.renderQueue = -1; // the shader's own: Geometry, deferred
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Whether this graffiti model came from a bundle that carries the
+        /// cutout material (a disabled "CutoutMaterial" renderer, BuildPosters.cs).
+        /// Without it the bundle has no _ALPHATEST_ON variant to switch to.
+        /// </summary>
+        private static bool HasCutout(Transform _anchor)
+        {
+            var holder = _anchor.parent != null ? _anchor.parent.Find("CutoutMaterial") : null;
+            var renderer = holder != null ? holder.GetComponent<MeshRenderer>() : null;
+            return renderer != null && renderer.sharedMaterial != null
+                && renderer.sharedMaterial.IsKeywordEnabled("_ALPHATEST_ON");
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<int, bool> transparency = new System.Collections.Generic.Dictionary<int, bool>();
+
+        /// <summary>
+        /// Whether any pixel is see-through, worked out once per texture. A JPG,
+        /// or a PNG saved without alpha, decodes to a format with no alpha at
+        /// all. Same threshold as PosterShare's PNG-or-JPG choice.
+        /// </summary>
+        private static bool HasTransparency(Texture2D _tex)
+        {
+            int id = _tex.GetInstanceID();
+            if (transparency.TryGetValue(id, out bool known))
+            {
+                return known;
+            }
+            bool result = false;
+            int alpha = _tex.format == TextureFormat.RGBA32 ? 3 : _tex.format == TextureFormat.ARGB32 ? 0 : -1;
+            if (alpha >= 0)
+            {
+                if (_tex.isReadable)
+                {
+                    var bytes = _tex.GetPixelData<byte>(0);
+                    for (int i = alpha; i < bytes.Length; i += 4)
+                    {
+                        if (bytes[i] < 250)
+                        {
+                            result = true;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    result = true; // can't look: keep the Fade it always had
+                }
+            }
+            transparency[id] = result;
+            return result;
         }
 
         private static void SetQuadUv(GameObject _quad, float _u0, float _v0, float _uSize, float _vSize)
