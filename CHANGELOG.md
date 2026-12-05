@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Fixed graffiti looking much lighter than the same image on a poster when the
+  sun is low (around 05:00 to 08:00 and 20:00 to 21:00). Graffiti drew every
+  picture as see-through, and the game lights see-through things in a separate
+  pass that takes no shadows: posters went dark under tree and building shadows
+  while graffiti beside them stayed bright, up to almost twice as bright.
+  Graffiti now takes the same shadows as posters.
+- A graffiti picture with no transparency (any JPG, and most PNGs) is now lit
+  exactly like a poster.
+- A PNG with transparency is now cut out instead of blended: each pixel is either
+  shown or hidden. Soft or half-transparent edges become hard edges, and a
+  half-transparent picture shows fully or not at all.
+
 ## 1.5.1 (2026-12-03)
 
 Runs on game V3.5. Nothing else changed.
