@@ -21,7 +21,8 @@
     <FrameworkPathOverride>$(GameManaged)</FrameworkPathOverride>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="KitsunePosters/**;Workspace/**" />
+    <Compile Remove="KitsunePosters/**;Workspace/**;tools/**" />
+    <None Remove="tools/**" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="mscorlib"><HintPath>$(GameManaged)/mscorlib.dll</HintPath><Private>false</Private></Reference>
