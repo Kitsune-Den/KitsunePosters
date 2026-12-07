@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.2 (2026-12-07)
 
 - Fixed graffiti looking much lighter than the same image on a poster when the
   sun is low (around 05:00 to 08:00 and 20:00 to 21:00). Graffiti drew every
