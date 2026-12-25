@@ -32,6 +32,14 @@ go down instead, and hung sideways they go left or right). If you lined one up b
   way still merge into one picture.
 - The names now say the size in blocks, with the shape after it where it helps:
   "Kitsune Poster 3x2 (3:2)".
+- New: the mod speaks all 13 of the game's languages. Block names and descriptions,
+  the settings window, the messages about shared pictures and the
+  `[blocked: site]` note on a board all show in each player's own language.
+  Console commands stay in English, like the game's own.
+- Fixed the "Poster settings" entry in the E menu, which showed the code name
+  `blockcommand_TEFeatureSignable:kposters` instead of its name.
+- The wide space and wide digits of a Japanese keyboard now work between the link
+  and `fit`, `90` and the rest.
 
 ## 1.5.2 (2026-12-07)
 

@@ -5,6 +5,7 @@
 #                                    the same, but with the DLL from POSTERS_CONTROL_REF (default HEAD) as a control
 #   POSTERS_LOOK_HOURS=5,12,20 ...   other hours (default 5,6,8,12,17,20,21,22)
 #   POSTERS_LOOK_MODE=sizes ...      measure every board's place, size, rim, turns and tiling instead of the light
+#   POSTERS_LOOK_MODE=languages ...  every text in all 13 languages: names, E menu, settings window, item window
 #   POSTERS_BUILD=old ...            like control, but the whole mod folder from POSTERS_CONTROL_REF, not only the DLL
 # Builds the look driver (tools/looktest), puts it and the mod into the rig's own Mods (G:\7d2d-posters-client\Mods,
 # which load before the Steam Mods; the Steam and AppData Mods are never touched), starts the game on that data

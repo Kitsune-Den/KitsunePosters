@@ -105,6 +105,7 @@ namespace KitsunePosters
             string blockName = __instance.Parent?.TeData?.Block?.GetBlockName();
             if (PosterBlocks.IsPoster(blockName))
             {
+                // The menu looks its name up as "blockcommand_TEFeatureSignable:kposters".
                 _addCallback(new BlockActivationCommand("kposters", "wrench", _enabled: true),
                     TileEntityComposite.EBlockCommandOrder.Normal, __instance.FeatureData);
             }
@@ -229,6 +230,7 @@ namespace KitsunePosters
             }
             PosterRegistry.Track(__instance);
             PosterSurface.BindTextMaterial(meshes);
+            ShowBlockedNote(meshes);
             bool graffiti = PosterBlocks.IsGraffiti(blockName);
 
             var world = GameManager.Instance.World;
@@ -290,6 +292,24 @@ namespace KitsunePosters
                 PosterSurface.Apply(meshes, tex, faceW, faceH, layout, mode, roll, turn, graffiti);
             });
             NudgeOthers(world, pos, layout);
+        }
+
+        /// <summary>"[blocked: host]" on the board, in this player's language. Only what's drawn changes.</summary>
+        private static void ShowBlockedNote(SmartTextMesh[] _meshes)
+        {
+            foreach (var mesh in _meshes)
+            {
+                if (mesh == null)
+                {
+                    continue;
+                }
+                string text = mesh.UnwrappedText;
+                string shown = PosterText.Board(text);
+                if (shown != text)
+                {
+                    mesh.UnwrappedText = shown;
+                }
+            }
         }
 
         private static readonly System.Collections.Generic.HashSet<Vector3i> loggedMismatch = new System.Collections.Generic.HashSet<Vector3i>();
@@ -359,6 +379,26 @@ namespace KitsunePosters
 
     public static class PosterUrl
     {
+        /// <summary>
+        /// The sign text cut at spaces and line breaks. The wide space
+        /// (U+3000) counts too: it's what a Japanese keyboard types.
+        /// </summary>
+        private static string[] Words(string _text) => _text.Split(' ', '\n', '\r', '\t', '\u3000');
+
+        /// <summary>A word in lower case, with wide letters and digits made ordinary ones.</summary>
+        private static string Keyword(string _word)
+        {
+            var chars = _word.Trim().ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (chars[i] >= '\uFF01' && chars[i] <= '\uFF5E')
+                {
+                    chars[i] = (char)(chars[i] - 0xFEE0);
+                }
+            }
+            return new string(chars).ToLowerInvariant();
+        }
+
         /// <summary>A bare keyword next to the URL picks the fit mode.</summary>
         public static PosterFit ExtractMode(string _text)
         {
@@ -366,9 +406,9 @@ namespace KitsunePosters
             {
                 return PosterFit.Fill;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
-                switch (token.Trim().ToLowerInvariant())
+                switch (Keyword(token))
                 {
                     case "fit": return PosterFit.Fit;
                     case "stretch": return PosterFit.Stretch;
@@ -388,9 +428,9 @@ namespace KitsunePosters
             {
                 return 0;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
-                switch (token.Trim().ToLowerInvariant())
+                switch (Keyword(token))
                 {
                     case "90": return 1;
                     case "180":
@@ -408,7 +448,7 @@ namespace KitsunePosters
             {
                 return null;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
                 if (token.StartsWith("http://") || token.StartsWith("https://"))
                 {

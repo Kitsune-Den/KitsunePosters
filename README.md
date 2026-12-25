@@ -10,6 +10,10 @@ The poster block is a sign under the hood (`TEFeatureSignable`), so the URL ride
 - Caps: 5 MB per image, 4096px max dimension, 15 s timeout, PNG/JPG only. Failures show the sign text again so the URL can be fixed, and the URL is not retried that session.
 - Dedicated servers skip the rendering (no renderer there); the server syncs sign text like always and enforces the allowlist.
 
+## Languages
+
+Every text players see is in the game's 13 languages. The source is `tools/loc/<language>.json`; `python tools/build_localization.py` checks the files against `english.json` and writes `Config/Localization.csv`, so edit the JSON, not the CSV. Text the code shows goes through `PosterText`. Reasons a picture can't be shared, and `[blocked: host]`, travel and are logged in English; each client translates them when it shows them. A new reason needs a constant and a key in `PosterText.ReasonKeys`. Console output stays in English. `POSTERS_LOOK_MODE=languages sh tools/look-test.sh` shows all of it in the real client, one language after another.
+
 ## Local image files
 
 A sign text token that is a bare image file name (`cat.png`, also `local:cat.png` or `file:cat.png`; PNG/JPG, no spaces) names a file on the player's own machine instead of a URL (`PosterLocal`). It is looked up, ignoring case, in `<user game data>/KitsunePosters/Images/` first (created at startup, survives mod updates), then in `Images/` inside the mod folder, so a server pack can ship pictures with the mod. Paths are refused outright (no separators, no `..`, no drive letters), so a sign can never name a file outside those two folders.

@@ -72,6 +72,7 @@ The folder should be `Mods/KitsunePosters/ModInfo.xml`. Unzipping can add an ext
 
 ## Notes
 
+- In all 13 of the game's languages: English, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Turkish, Simplified and Traditional Chinese. Console commands are in English.
 - The mod raises the sign edit window's input limit from 50 to 300 characters (image URLs need the room). This applies to all signs and writable crates.
 - GIFs show their still frame. Animated posters are on the roadmap, not in this release.
 - Albums show their cover image. For a specific picture out of an album, copy the image's own address (right click, "Copy image address").
