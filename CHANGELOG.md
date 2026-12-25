@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+**Posters you already hung will move.** Every board two or more blocks tall was
+hanging too low on its blocks, and now sits where the blocks are. Two-high boards
+go up half a block and the big 2:3 goes up a whole block (hung upside down, they
+go down instead). If you lined one up by eye, take it down and hang it again.
+
+**Update the server and every player together.** There are new blocks and models, so
+1.5.2 and 1.6.0 don't mix.
+
+- Fixed the position of the 2x2, 3x2, 3:4, 9:16 and both taller 2:3 posters, and of
+  2x2 and 3x2 graffiti. The game hangs a tall model from the middle of its bottom
+  block, and the mod wasn't making up for it.
+- Every poster now has the same rim on all four sides, 3 cm, like the 1x1. It used
+  to be wider at the sides than at the top, or the other way round.
+- The 3x2 and large 2:3 posters now fill their blocks like the other sizes. An
+  image that is exactly 3:2 or 2:3 loses about 1.5% of its shorter side on them;
+  add `fit` to see all of it.
+- Graffiti fills its blocks right to the edge, so a 3x2 is exactly as big as six
+  1x1 side by side.
+- New: type `90`, `180` or `270` after the link or file name to turn the image
+  clockwise. `flip` still works and means `180`.
+- Turning works on poster walls too: type it on any one poster of the wall and the
+  whole picture turns. `flip` used to be ignored there, so a wall with `flip` on
+  one of its posters will now show upside down.
+- New: 2x3 graffiti.
+- New: 1x1 poster and 1x1 graffiti with a half-block offset. They hang half a
+  block up from the block you place. Turn the block upside down or sideways to
+  shift them down, left or right; the image stays upright. Ones shifted the same
+  way still merge into one picture.
+- The names now say the size in blocks, with the shape after it where it helps:
+  "Kitsune Poster 3x2 (3:2)".
+
 ## 1.5.2 (2026-12-07)
 
 - Fixed graffiti looking much lighter than the same image on a poster when the

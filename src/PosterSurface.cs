@@ -22,6 +22,11 @@ namespace KitsunePosters
         // seamlessly and the image reads as one mural across the group.
         private const float TiledCellSize = 1f;
 
+        // The rim of board round a poster's image, the same on all four sides.
+        // Graffiti has no board to show, so its image fills the whole pane.
+        // Must agree with Rim in BuildPosters.cs.
+        public const float Rim = 0.03f;
+
         private static Vector2[] baseUv;
 
         // The prefab's text material (KitsunePosters/TextOccluded) ships with
@@ -135,13 +140,16 @@ namespace KitsunePosters
             }
         }
 
-        public static void Apply(SmartTextMesh[] _meshes, Texture2D _tex, float _faceW, float _faceH, PosterLayout _layout, PosterFit _mode, float _roll, bool _hideBoard = false)
+        public static void Apply(SmartTextMesh[] _meshes, Texture2D _tex, float _faceW, float _faceH, PosterLayout _layout, PosterFit _mode, float _roll, int _turn, bool _hideBoard = false)
         {
             if (Mathf.Abs(Mathf.DeltaAngle(_roll, 90f)) < 1f || Mathf.Abs(Mathf.DeltaAngle(_roll, -90f)) < 1f)
             {
                 // Turned sideways: the image's width runs along the board's height.
                 (_faceW, _faceH) = (_faceH, _faceW);
             }
+            // The picture's shape as it hangs: a quarter turn swaps its sides.
+            bool quarter = (_turn & 1) == 1;
+            float imageAspect = quarter ? (float)_tex.height / _tex.width : (float)_tex.width / _tex.height;
             float w, h;
             if (_layout.Tiled)
             {
@@ -152,10 +160,10 @@ namespace KitsunePosters
             {
                 // Whole image visible, board showing round it.
                 w = _faceW;
-                h = _faceW * ((float)_tex.height / _tex.width);
+                h = _faceW / imageAspect;
                 if (h > _faceH)
                 {
-                    w = _faceH * ((float)_tex.width / _tex.height);
+                    w = _faceH * imageAspect;
                     h = _faceH;
                 }
             }
@@ -166,13 +174,13 @@ namespace KitsunePosters
             }
 
             // Fill crops the image to the face's aspect (centre crop); a tiled
-            // group crops to the whole group's aspect unless stretching.
+            // group crops to the whole group's aspect unless stretching. The
+            // crop is in the hung picture's frame; SetQuadUv turns it.
             var crop = new Rect(0f, 0f, 1f, 1f);
             bool cover = _mode == PosterFit.Fill || (_layout.Tiled && _mode != PosterFit.Stretch);
             if (cover)
             {
                 float faceAspect = _layout.Tiled ? (float)_layout.Cols / _layout.Rows : _faceW / _faceH;
-                float imageAspect = (float)_tex.width / _tex.height;
                 if (imageAspect > faceAspect)
                 {
                     float f = faceAspect / imageAspect;
@@ -205,7 +213,7 @@ namespace KitsunePosters
                 }
                 var quad = FindOrCreateQuad(mesh.transform);
                 quad.transform.localScale = new Vector3(w, h, 1f);
-                SetQuadUv(quad, u0, v0, uSize, vSize);
+                SetQuadUv(quad, u0, v0, uSize, vSize, _turn);
                 var renderer = quad.GetComponent<MeshRenderer>();
                 var mat = renderer.material;
                 mat.mainTexture = _tex;
@@ -331,16 +339,36 @@ namespace KitsunePosters
             return result;
         }
 
-        private static void SetQuadUv(GameObject _quad, float _u0, float _v0, float _uSize, float _vSize)
+        /// <summary>
+        /// Points the quad at its part of the picture. Turning happens here and
+        /// not on the transform, so a tiled mural turns as one picture and the
+        /// sign text under a failed image stays readable.
+        /// </summary>
+        private static void SetQuadUv(GameObject _quad, float _u0, float _v0, float _uSize, float _vSize, int _turn)
         {
             var filter = _quad.GetComponent<MeshFilter>();
             var mesh = filter.mesh; // per-quad instance; never write the shared primitive mesh
             var uv = new Vector2[baseUv.Length];
             for (int i = 0; i < uv.Length; i++)
             {
-                uv[i] = new Vector2(_u0 + baseUv[i].x * _uSize, _v0 + baseUv[i].y * _vSize);
+                uv[i] = Turned(_u0 + baseUv[i].x * _uSize, _v0 + baseUv[i].y * _vSize, _turn);
             }
             mesh.uv = uv;
+        }
+
+        /// <summary>
+        /// The picture's own point that hangs at (x, y) of the wall, both 0..1
+        /// from the bottom left, after _turn quarter turns clockwise.
+        /// </summary>
+        private static Vector2 Turned(float _x, float _y, int _turn)
+        {
+            switch (_turn & 3)
+            {
+                case 1: return new Vector2(1f - _y, _x);
+                case 2: return new Vector2(1f - _x, 1f - _y);
+                case 3: return new Vector2(_y, 1f - _x);
+                default: return new Vector2(_x, _y);
+            }
         }
 
         public static void HideText(SmartTextMesh[] _meshes)
@@ -396,7 +424,7 @@ namespace KitsunePosters
 
         /// <summary>
         /// The board's own width and height (its scale; the prefab builds it
-        /// from a unit cube). Portrait boards don't fill their block volume,
+        /// from a unit cube). Movie-poster boards don't fill their block volume,
         /// so the face can't be read off the multi-block dims.
         /// </summary>
         public static bool TryGetBoardSize(SmartTextMesh[] _meshes, out float _w, out float _h)

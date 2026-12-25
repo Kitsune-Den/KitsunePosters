@@ -8,6 +8,7 @@ namespace KitsunePosters
         public bool Tiled;       // part of a complete rectangle bigger than 1x1
         public int Cols, Rows;   // rectangle size in blocks
         public int Col, Row;     // this block's cell, col 0 = U origin, row 0 = bottom
+        public int Turn;         // quarter turns clockwise for the whole mural
     }
 
     /// <summary>
@@ -118,7 +119,30 @@ namespace KitsunePosters
             layout.Rows = rows;
             layout.Col = -aMin;
             layout.Row = -bMin;
+            layout.Turn = GroupTurn(_world, _pos, layout, h);
             return layout;
+        }
+
+        /// <summary>
+        /// The whole mural's turn: "90" (and so on) typed on any one of its
+        /// posters turns it. Should they disagree, the first one with a turn
+        /// wins, read like a page from the top left, so every member agrees.
+        /// </summary>
+        private static int GroupTurn(World _world, Vector3i _pos, PosterLayout _layout, Vector3i _uStep)
+        {
+            for (int row = _layout.Rows - 1; row >= 0; row--)
+            {
+                for (int col = 0; col < _layout.Cols; col++)
+                {
+                    var p = _pos + _uStep * (col - _layout.Col) + new Vector3i(0, row - _layout.Row, 0);
+                    int turn = PosterUrl.ExtractTurn(SignableAt(_world, p)?.signText?.Text);
+                    if (turn != 0)
+                    {
+                        return turn;
+                    }
+                }
+            }
+            return 0;
         }
 
         /// <summary>World positions of the group's members, this block included.</summary>
@@ -167,7 +191,21 @@ namespace KitsunePosters
             {
                 return false;
             }
+            // The half-block offset boards hang off centre, and which way
+            // depends on their rotation: only ones shifted alike line up.
+            if ((ModelShift(bv) - ModelShift(_like)).sqrMagnitude > 0.0001f)
+            {
+                return false;
+            }
             return UrlAt(_world, _pos) == _url;
+        }
+
+        /// <summary>Where the game puts the model relative to its block.</summary>
+        private static Vector3 ModelShift(BlockValue _bv)
+        {
+            return _bv.Block?.shape is BlockShapeModelEntity shape
+                ? shape.GetRotatedOffset(_bv.Block, shape.GetRotation(_bv))
+                : Vector3.zero;
         }
 
         public static bool IsBiggerThanOneBlock(Block _block)

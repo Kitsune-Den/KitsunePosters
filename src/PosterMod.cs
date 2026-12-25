@@ -255,35 +255,24 @@ namespace KitsunePosters
             var layout = PosterTiling.Compute(world, pos);
             PosterSurface.HideText(meshes);
 
-            // "flip" next to the URL turns the image half round, for when the
-            // uprighting gets it wrong and the block can't be rotated another
-            // way (multi-block posters have simple rotations only). Not on a
-            // tiled cell: it would turn in place and scramble the mural.
-            if (!layout.Tiled && PosterUrl.HasFlip(__instance.signText?.Text))
-            {
-                roll += 180f;
-                PosterSurface.SetRoll(meshes, roll);
-            }
-
-            // The image fills the board's face, less a lip: 6 cm off the short
-            // side and the long side in proportion, so a 9:16 board shows a
-            // 9:16 face. Falls back to the block extent should a model ever
-            // lack its Board.
+            // The image fills the board's face, less an even rim on a poster.
+            // Falls back to the block extent should a model ever lack its Board.
             float faceW, faceH;
-            if (PosterSurface.TryGetBoardSize(meshes, out faceW, out faceH))
-            {
-                float lip = 1f - 0.06f / UnityEngine.Mathf.Min(faceW, faceH);
-                faceW *= lip;
-                faceH *= lip;
-            }
-            else
+            if (!PosterSurface.TryGetBoardSize(meshes, out faceW, out faceH))
             {
                 var block = __instance.Parent.TeData.Block;
                 faceW = block.isMultiBlock ? block.multiBlockPos.dim.x : 1f;
                 faceH = block.isMultiBlock ? block.multiBlockPos.dim.y : 1f;
-                faceW -= 0.08f;
-                faceH -= 0.08f;
             }
+            if (!graffiti)
+            {
+                faceW -= 2f * PosterSurface.Rim;
+                faceH -= 2f * PosterSurface.Rim;
+            }
+
+            // "90", "180", "270" or "flip" next to the URL. A mural turns as one
+            // picture, so its turn comes from the group.
+            int turn = layout.Tiled ? layout.Turn : PosterUrl.ExtractTurn(__instance.signText?.Text);
 
             var mode = PosterUrl.ExtractMode(__instance.signText?.Text);
             PosterTextureManager.Get(url, tex =>
@@ -298,7 +287,7 @@ namespace KitsunePosters
                     PosterSurface.Clear(meshes);
                     return;
                 }
-                PosterSurface.Apply(meshes, tex, faceW, faceH, layout, mode, roll, graffiti);
+                PosterSurface.Apply(meshes, tex, faceW, faceH, layout, mode, roll, turn, graffiti);
             });
             NudgeOthers(world, pos, layout);
         }
@@ -389,21 +378,27 @@ namespace KitsunePosters
             return PosterFit.Fill;
         }
 
-        /// <summary>A bare "flip" next to the URL turns the image upside down.</summary>
-        public static bool HasFlip(string _text)
+        /// <summary>
+        /// Quarter turns clockwise asked for next to the URL: "90", "180",
+        /// "270", or "flip" (the older word for 180). The first one counts.
+        /// </summary>
+        public static int ExtractTurn(string _text)
         {
             if (string.IsNullOrEmpty(_text))
             {
-                return false;
+                return 0;
             }
             foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
             {
-                if (token.Trim().ToLowerInvariant() == "flip")
+                switch (token.Trim().ToLowerInvariant())
                 {
-                    return true;
+                    case "90": return 1;
+                    case "180":
+                    case "flip": return 2;
+                    case "270": return 3;
                 }
             }
-            return false;
+            return 0;
         }
 
         /// <summary>First http(s) link or local image file name in the sign text, or null.</summary>

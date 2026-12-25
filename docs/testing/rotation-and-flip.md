@@ -48,11 +48,14 @@ This is what the reporter did. Hold a 3:4 poster and place it flush on a real wa
 
 If any comes out upside down, that's the bug reproduced. Note the wall and rotation, and grab the warning line if there is one.
 
-## 3. `flip`
+## 3. Turning: `90`, `180`, `270` and `flip`
+
+`sh tools/look-test.sh` with `POSTERS_LOOK_MODE=sizes` checks the turns, murals, sizes and positions by itself; this list is for doing it by hand.
 
 On any upright single poster from above:
 
 - [ ] Text `<url> flip`: the image turns 180°.
+- [ ] Text `<url> 90`, `<url> 180`, `<url> 270`: the image turns that far clockwise, and still fills the board.
 - [ ] Text `<url> fit flip` and `<url> flip fit`: fit mode applies and the image is flipped, whatever the order.
 - [ ] Text `<url> FLIP`: also flips (case-insensitive).
 - [ ] Remove `flip`: the image goes back upright.
@@ -60,10 +63,11 @@ On any upright single poster from above:
 - [ ] A second client sees the flip too (the text syncs).
 - [ ] Leave the area and come back, or relog: the flipped poster is still flipped.
 
-## 4. `flip` doesn't break murals
+## 4. Turning a mural
 
 - [ ] Place a 2x1 row of `kitsunePoster1x1` on one wall, both with the same URL: one image spreads across them.
-- [ ] Add `flip` to one of them: the mural stays intact and correctly ordered, since `flip` is ignored on a tiled cell.
+- [ ] Add `flip` to one of them: the whole picture turns over, still one picture across both.
+- [ ] Change it to `90`: the whole picture turns on its side.
 - [ ] Break the group (remove the other poster): the remaining one now shows the full image, flipped.
 
 ## 5. Advanced rotation on the other multi-blocks

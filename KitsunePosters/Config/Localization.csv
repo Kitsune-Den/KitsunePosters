@@ -1,15 +1,20 @@
 Key,File,Type,UsedInMainMenu,NoTranslate,english
-kitsunePoster1x1,blocks,Block,,,Kitsune Poster (1x1)
-kitsunePoster2x2,blocks,Block,,,Kitsune Poster (2x2)
-kitsunePoster3x2,blocks,Block,,,Kitsune Poster (3x2)
-kitsunePoster3by4,blocks,Block,,,Kitsune Poster (3:4)
-kitsunePoster9by16,blocks,Block,,,Kitsune Poster (9:16)
-kitsunePoster2by3Small,blocks,Block,,,Kitsune Poster (2:3 small)
-kitsunePoster2by3,blocks,Block,,,Kitsune Poster (2:3)
-kitsunePoster2by3Large,blocks,Block,,,Kitsune Poster (2:3 large)
+kitsunePoster1x1,blocks,Block,,,Kitsune Poster 1x1
+kitsunePoster1x1Offset,blocks,Block,,,Kitsune Poster 1x1 half-block offset
+kitsunePoster2x2,blocks,Block,,,Kitsune Poster 2x2
+kitsunePoster3x2,blocks,Block,,,Kitsune Poster 3x2 (3:2)
+kitsunePoster3by4,blocks,Block,,,Kitsune Poster 1x1.3 (3:4)
+kitsunePoster9by16,blocks,Block,,,Kitsune Poster 1x1.7 (9:16)
+kitsunePoster2by3Small,blocks,Block,,,Kitsune Poster 0.5x0.7 (2:3)
+kitsunePoster2by3,blocks,Block,,,Kitsune Poster 1x1.5 (2:3)
+kitsunePoster2by3Large,blocks,Block,,,Kitsune Poster 2x3 (2:3)
 kposters,blocks,Block,,,Poster settings
-kitsunePoster1x1Desc,blocks,Block,,,"A frameless poster that shows any image from the internet. Place it, press E, paste an image link (PNG or JPG, up to 5 MB) and the poster loads it. The image fills the board; add the word fit or stretch after the link to change that. Clear the text to get a blank board back. Identical 1x1 posters with the same link tile into one big image."
-kitsuneGraffiti1x1,blocks,Block,,,Kitsune Graffiti (1x1)
-kitsuneGraffiti2x2,blocks,Block,,,Kitsune Graffiti (2x2)
-kitsuneGraffiti3x2,blocks,Block,,,Kitsune Graffiti (3x2)
-kitsuneGraffiti1x1Desc,blocks,Block,,,"Spray art straight on the wall: shows an image from a link with its transparency kept, no board behind it. Place it on a wall, press E, paste a link to a transparent PNG. The faint ghost panel disappears once the image loads. Identical graffiti blocks with the same link tile into one big piece."
+kitsunePoster1x1Desc,blocks,Block,,,"A frameless poster that shows any image from the internet. Place it, press E, paste an image link (PNG or JPG, up to 5 MB) and the poster loads it. The image fills the board; add the word fit or stretch after the link to change that. Clear the text to get a blank board back. Identical 1x1 posters with the same link tile into one big image. Add 90, 180 or 270 after the link to turn the image."
+kitsunePoster1x1OffsetDesc,blocks,Block,,,"A 1x1 poster that hangs half a block up from the block you place. Turn it upside down to shift it down instead, or sideways to shift it left or right: the image always stays upright. Everything else works like the 1x1 poster, and offset posters shifted the same way tile into one big image."
+kitsuneGraffiti1x1,blocks,Block,,,Kitsune Graffiti 1x1
+kitsuneGraffiti1x1Offset,blocks,Block,,,Kitsune Graffiti 1x1 half-block offset
+kitsuneGraffiti2x2,blocks,Block,,,Kitsune Graffiti 2x2
+kitsuneGraffiti3x2,blocks,Block,,,Kitsune Graffiti 3x2 (3:2)
+kitsuneGraffiti2x3,blocks,Block,,,Kitsune Graffiti 2x3 (2:3)
+kitsuneGraffiti1x1Desc,blocks,Block,,,"Spray art straight on the wall: shows an image from a link with its transparency kept, no board behind it. Place it on a wall, press E, paste a link to a transparent PNG. The faint ghost panel disappears once the image loads. Identical graffiti blocks with the same link tile into one big piece. Add 90, 180 or 270 after the link to turn the image."
+kitsuneGraffiti1x1OffsetDesc,blocks,Block,,,"1x1 graffiti that sits half a block up from the block you place. Turn it upside down to shift it down instead, or sideways to shift it left or right: the image always stays upright. Everything else works like the 1x1 graffiti, and offset graffiti shifted the same way tiles into one big piece."
