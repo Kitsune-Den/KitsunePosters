@@ -3,7 +3,12 @@
 
 		<!-- Frameless poster boards (own bundle). The sign tile entity stores
 		     the URL; the DLL draws the image. Tiling across neighbours is for
-		     the 1x1 only - bigger walls, use the bigger posters. -->
+		     the 1x1 only - bigger walls, use the bigger posters.
+		     ModelOffset: the game centres a multi-block's model across its
+		     width but hangs it from the middle of the BOTTOM block, so a board
+		     modelled round its centre needs 0.5 + (height - 1) / 2 here. It
+		     turns with the block. Without it a tall board sits half a block
+		     (three high: a whole one) off the blocks it occupies. -->
 		<block name="kitsunePoster1x1">
 			<property name="Extends" value="playerSignWood1x1"/>
 			<property name="CreativeMode" value="Player"/>
@@ -30,6 +35,17 @@
 			<property name="FilterTags" value="MC_playerBlocks,SC_decor"/>
 		</block>
 
+		<!-- The 1x1 hung half a block up from its own block. ModelOffset turns
+		     with the block while the image stays upright, so rotating it
+		     shifts it down, left or right instead. -->
+		<block name="kitsunePoster1x1Offset">
+			<property name="Extends" value="kitsunePoster1x1"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="ModelOffset" value="0,1,0"/>
+			<property name="DescriptionKey" value="kitsunePoster1x1OffsetDesc"/>
+			<property name="SortOrder2" value="0001"/>
+		</block>
+
 		<block name="kitsunePoster2x2">
 			<property name="Extends" value="kitsunePoster1x1"/>
 			<property name="CreativeMode" value="Player"/>
@@ -44,8 +60,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_2x2"/>
 			<property name="MultiBlockDim" value="2,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0001"/>
+			<property name="SortOrder2" value="0002"/>
 		</block>
 
 		<block name="kitsunePoster3x2">
@@ -62,8 +79,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_3x2"/>
 			<property name="MultiBlockDim" value="3,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0002"/>
+			<property name="SortOrder2" value="0003"/>
 		</block>
 
 		<!-- Movie-poster shapes: one block wide, the board centred in a 1x2
@@ -79,8 +97,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_3by4"/>
 			<property name="MultiBlockDim" value="1,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0003"/>
+			<property name="SortOrder2" value="0004"/>
 		</block>
 
 		<block name="kitsunePoster9by16">
@@ -94,8 +113,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_9by16"/>
 			<property name="MultiBlockDim" value="1,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0004"/>
+			<property name="SortOrder2" value="0005"/>
 		</block>
 
 		<!-- 2:3, the classic one-sheet ratio, in three sizes. The small board
@@ -113,7 +133,7 @@
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_2by3_small"/>
 			<property name="KitsuneTiling" value="false"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0005"/>
+			<property name="SortOrder2" value="0006"/>
 		</block>
 
 		<block name="kitsunePoster2by3">
@@ -127,8 +147,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_2by3"/>
 			<property name="MultiBlockDim" value="1,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0006"/>
+			<property name="SortOrder2" value="0007"/>
 		</block>
 
 		<block name="kitsunePoster2by3Large">
@@ -144,8 +165,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?poster_2by3_large"/>
 			<property name="MultiBlockDim" value="2,3,1"/>
+			<property name="ModelOffset" value="0,1.5,0"/>
 			<property name="DescriptionKey" value="kitsunePoster1x1Desc"/>
-			<property name="SortOrder2" value="0007"/>
+			<property name="SortOrder2" value="0008"/>
 		</block>
 
 		<!-- Graffiti decal: a near-invisible frame that shows the image ALONE,
@@ -156,7 +178,16 @@
 			<property name="CreativeMode" value="Player"/>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?graffiti_1x1"/>
 			<property name="DescriptionKey" value="kitsuneGraffiti1x1Desc"/>
-			<property name="SortOrder2" value="0008"/>
+			<property name="SortOrder2" value="0009"/>
+		</block>
+
+		<!-- The graffiti twin of the half-block offset poster. -->
+		<block name="kitsuneGraffiti1x1Offset">
+			<property name="Extends" value="kitsuneGraffiti1x1"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="ModelOffset" value="0,1,0"/>
+			<property name="DescriptionKey" value="kitsuneGraffiti1x1OffsetDesc"/>
+			<property name="SortOrder2" value="0010"/>
 		</block>
 
 		<block name="kitsuneGraffiti2x2">
@@ -173,8 +204,9 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?graffiti_2x2"/>
 			<property name="MultiBlockDim" value="2,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsuneGraffiti1x1Desc"/>
-			<property name="SortOrder2" value="0009"/>
+			<property name="SortOrder2" value="0011"/>
 		</block>
 
 		<block name="kitsuneGraffiti3x2">
@@ -191,8 +223,27 @@
 			</property>
 			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?graffiti_3x2"/>
 			<property name="MultiBlockDim" value="3,2,1"/>
+			<property name="ModelOffset" value="0,1,0"/>
 			<property name="DescriptionKey" value="kitsuneGraffiti1x1Desc"/>
-			<property name="SortOrder2" value="0010"/>
+			<property name="SortOrder2" value="0012"/>
+		</block>
+
+		<block name="kitsuneGraffiti2x3">
+			<property name="Extends" value="kitsuneGraffiti1x1"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="DisplayType" value="blockMulti"/>
+			<property class="CompositeFeatures">
+				<property class="TEFeatureSignable">
+					<property name="FontSize" value="260"/>
+					<property name="LineCount" value="6"/>
+					<property name="LineWidth" value="1.8"/>
+				</property>
+			</property>
+			<property name="Model" value="#@modfolder:Resources/KitsunePosters.unity3d?graffiti_2x3"/>
+			<property name="MultiBlockDim" value="2,3,1"/>
+			<property name="ModelOffset" value="0,1.5,0"/>
+			<property name="DescriptionKey" value="kitsuneGraffiti1x1Desc"/>
+			<property name="SortOrder2" value="0013"/>
 		</block>
 
 	</append>

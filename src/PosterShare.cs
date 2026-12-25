@@ -125,7 +125,7 @@ namespace KitsunePosters
             if (!Prepare(path, out byte[] data, out string error))
             {
                 Log.Warning($"[KitsunePosters] Not sharing {name}: {error}. Only this PC shows it.");
-                Tell($"{name} can't be shared ({error}). Only you see it.");
+                Tell(PosterText.Get("kpostersCantShare", name, PosterText.Reason(error)));
                 return _token;
             }
             string hash = HashOf(data);
@@ -168,14 +168,14 @@ namespace KitsunePosters
                 long size = new FileInfo(_path).Length;
                 if (size > PosterTextureManager.MaxLocalBytes)
                 {
-                    _error = $"over {PosterTextureManager.MaxLocalBytes / (1024 * 1024)} MB";
+                    _error = string.Format(PosterText.OverMB, PosterTextureManager.MaxLocalBytes / (1024 * 1024));
                     return false;
                 }
                 raw = File.ReadAllBytes(_path);
             }
             catch (Exception e)
             {
-                _error = "unreadable: " + e.Message;
+                _error = string.Format(PosterText.Unreadable, e.Message);
                 return false;
             }
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -183,7 +183,7 @@ namespace KitsunePosters
             {
                 if (!ImageConversion.LoadImage(tex, raw))
                 {
-                    _error = "not a PNG or JPG the game can read";
+                    _error = PosterText.NotImage;
                     return false;
                 }
                 foreach (int side in new[] { MaxSide, SmallSide })
@@ -192,7 +192,7 @@ namespace KitsunePosters
                     Texture2D work = shrink ? PosterTextureManager.Downscale(tex, side) : tex;
                     if (work == null)
                     {
-                        _error = "couldn't be scaled down";
+                        _error = PosterText.NotScaled;
                         return false;
                     }
                     try
@@ -214,7 +214,7 @@ namespace KitsunePosters
                         return true;
                     }
                 }
-                _error = $"still over {MaxBytes / (1024 * 1024)} MB at {SmallSide}px";
+                _error = string.Format(PosterText.StillOver, MaxBytes / (1024 * 1024), SmallSide);
                 _data = null;
                 return false;
             }
@@ -706,19 +706,19 @@ namespace KitsunePosters
                     }
                     if (!PosterSettings.AllowUploads)
                     {
-                        refusal = "this server doesn't take shared images";
+                        refusal = PosterText.SharingOff;
                     }
                     else if (blocked.Contains(hash))
                     {
-                        refusal = "an admin removed that image";
+                        refusal = PosterText.RemovedThat;
                     }
                     else if (_p.size <= 0 || _p.size > MaxBytes)
                     {
-                        refusal = "it's too big";
+                        refusal = PosterText.TooBig;
                     }
                     else if (StoreUsed() + _p.size > PosterSettings.UploadSpaceMB * 1024L * 1024L)
                     {
-                        refusal = "the server's space for shared images is full";
+                        refusal = PosterText.SpaceFull;
                     }
                     else if (uploads.ContainsKey(hash))
                     {
@@ -726,7 +726,7 @@ namespace KitsunePosters
                     }
                     else if (CountFrom(_from) >= MaxUploadsPerPlayer)
                     {
-                        refusal = "too many at once, try again in a moment";
+                        refusal = PosterText.TooMany;
                     }
                     if (refusal != null)
                     {
@@ -757,7 +757,7 @@ namespace KitsunePosters
                     }
                     if (data.Length == 0)
                     {
-                        FailWaiters(hash, "it arrived damaged");
+                        FailWaiters(hash, PosterText.Damaged);
                         return;
                     }
                     StoreAdd(hash, data, _from.playerName, _from.PlatformId?.CombinedString, name);
@@ -785,7 +785,7 @@ namespace KitsunePosters
                     }
                     StoreDir();
                     _from.SendPackage(Get().Setup(NetPackageKitsunePosterImage.Kind.Missing, hash, 0,
-                        blocked.Contains(hash) ? "an admin removed it" : "nobody shared it on this server"));
+                        blocked.Contains(hash) ? PosterText.Removed : PosterText.Nobody));
                     return;
                 }
             }
@@ -810,7 +810,7 @@ namespace KitsunePosters
             foreach (var hash in stale)
             {
                 uploads.Remove(hash);
-                FailWaiters(hash, "the upload stopped part way");
+                FailWaiters(hash, PosterText.Stopped);
             }
             return n;
         }
@@ -873,7 +873,7 @@ namespace KitsunePosters
                     if (myOffers.Remove(hash))
                     {
                         Log.Out($"[KitsunePosters] The server didn't take shared image {hash}: {_p.text}.");
-                        Tell($"Only you see that poster: {_p.text}.");
+                        Tell(PosterText.Get("kpostersOnlyYou", PosterText.Reason(_p.text)));
                     }
                     return;
                 }

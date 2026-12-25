@@ -102,16 +102,20 @@ namespace KitsunePosters
             }
         }
 
+        private static string OnOff(bool _on) => _on
+            ? "[00E676]" + PosterText.Get("kpostersOn") + "[-]"
+            : "[FF5252]" + PosterText.Get("kpostersOff") + "[-]";
+
         private void Refresh()
         {
-            toggleLabel.Text = "Show poster images on this PC";
-            toggleState.Text = PosterSettings.ShowRemoteImages ? "[00E676]ON[-]" : "[FF5252]OFF[-]";
+            toggleLabel.Text = PosterText.Get("kpostersShowImages");
+            toggleState.Text = OnOff(PosterSettings.ShowRemoteImages);
             if (uploadsLabel != null && uploadsState != null)
             {
-                uploadsLabel.Text = "Players' own pictures";
+                uploadsLabel.Text = PosterText.Get("kpostersPlayerPictures");
                 uploadsState.Text = PosterNet.Remote && PosterNet.ServerDomains == null
                     ? "..."
-                    : PosterNet.CurrentUploads ? "[00E676]ON[-]" : "[FF5252]OFF[-]";
+                    : OnOff(PosterNet.CurrentUploads);
             }
 
             string csv = PosterNet.CurrentCsv;
@@ -135,19 +139,19 @@ namespace KitsunePosters
 
             if (csv == null)
             {
-                status.Text = "Asking the server...";
+                status.Text = PosterText.Get("kpostersAsking");
             }
             else if (allowAll)
             {
-                status.Text = "Posters may load images from EVERY site.";
+                status.Text = PosterText.Get("kpostersEverySite");
             }
             else if (domains.Count == 0)
             {
-                status.Text = "No sites allowed: every poster image is blocked.";
+                status.Text = PosterText.Get("kpostersNoSites");
             }
             else
             {
-                status.Text = "Posters may load images from these sites only:";
+                status.Text = PosterText.Get("kpostersTheseSites");
             }
 
             for (int i = 0; i < RowCount; i++)
@@ -158,16 +162,16 @@ namespace KitsunePosters
 
             if (PosterNet.LastDenied)
             {
-                hint.Text = "Only server admins can change these.";
+                hint.Text = PosterText.Get("kpostersAdminsOnly");
                 PosterNet.LastDenied = false;
             }
             else if (domains.Count > RowCount)
             {
-                hint.Text = $"...and {domains.Count - RowCount} more (console: kpadmin domains)";
+                hint.Text = PosterText.Get("kpostersMoreSites", domains.Count - RowCount);
             }
             else
             {
-                hint.Text = "A site covers its subdomains: imgur.com also allows i.imgur.com.";
+                hint.Text = PosterText.Get("kpostersSubdomains");
             }
         }
 
@@ -184,7 +188,7 @@ namespace KitsunePosters
                 // of the mod: the client code is current but the window's XML
                 // never arrived.
                 Log.Warning("[KitsunePosters] Settings window XML not loaded (older mod copy on the server?). Falling back to the console: kposters / kpadmin domains.");
-                GameManager.ShowTooltip(ui.entityPlayer, "Poster settings window missing; use the console: kposters", string.Empty, "ui_denied");
+                GameManager.ShowTooltip(ui.entityPlayer, PosterText.Get("kpostersNoWindow"), string.Empty, "ui_denied");
                 return;
             }
             if (!ui.windowManager.IsWindowOpen(GroupName))

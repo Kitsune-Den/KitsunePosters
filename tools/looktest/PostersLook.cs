@@ -34,18 +34,23 @@ namespace PostersLook
             look.Dir = dir;
             look.ImagesDir = Path.Combine(Path.GetDirectoryName(_modInstance.Path.TrimEnd('/', '\\')), "KitsunePosters", "Images");
             look.Hours = (Environment.GetEnvironmentVariable("POSTERS_LOOK_HOURS") ?? "5,6,8,12,17,20,21,22").Trim();
+            string mode = Environment.GetEnvironmentVariable("POSTERS_LOOK_MODE");
+            look.Sizes = mode == "sizes";
+            look.Texts = mode == "languages";
             Log.Out($"[PostersLook] armed: pictures go to {dir}, images to {look.ImagesDir}");
         }
 
         private static void OnMenu(ref ModEvents.SMainMenuOpenedData _data) { Look.MenuOpen = true; }
     }
 
-    public class Look : MonoBehaviour
+    public partial class Look : MonoBehaviour
     {
         public static bool MenuOpen;
         public string Dir;
         public string ImagesDir;
         public string Hours;
+        public bool Sizes; // POSTERS_LOOK_MODE=sizes: measure the boards (Sizes.cs) instead of the lighting
+        public bool Texts; // POSTERS_LOOK_MODE=languages: every text in 13 languages (Languages.cs)
 
         private static readonly string[] RowImage = { "lookgrey.png", "lookgrey.png", "lookgreyrgba.png", "lookgreya.png" };
         private static readonly string[] RowLabel = { "no-alpha", "no-alpha", "opaque-alpha", "see-through" };
@@ -161,6 +166,7 @@ namespace PostersLook
         private IEnumerator Run()
         {
             WriteImages();
+            WriteSizesImage();
             Say("waiting for the main menu");
             while (!MenuReady()) yield return null;
             yield return new WaitForSecondsRealtime(4f);
@@ -212,12 +218,23 @@ namespace PostersLook
             GameStats.Set(EnumGameStats.TimeOfDayIncPerSec, 0);
             world.SetTimeJump(24000uL + 12000uL, true);
 
-            yield return Build();
-            if (done) yield break;
+            if (!Sizes && !Texts)
+            {
+                yield return Build();
+                if (done) yield break;
+            }
 
             me.SetFirstPersonView(true, false);
             yield return new WaitForSecondsRealtime(2f);
             me.PlayerUI.windowManager.SetHUDEnabled(GUIWindowManager.HudEnabledStates.FullHide);
+
+            if (Sizes || Texts)
+            {
+                yield return Sizes ? RunSizes() : RunLanguages();
+                Say($"done: {fails} failed checks");
+                Finish(fails == 0 ? "ok" : $"{fails} failed");
+                yield break;
+            }
 
             foreach (string h in Hours.Split(','))
             {

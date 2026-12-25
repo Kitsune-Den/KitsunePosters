@@ -9,30 +9,30 @@
 	     pictures switch and the site allowlist for admins. Opened from a
 	     poster's E menu or kposters menu. -->
 	<append xpath="/windows">
-		<window name="windowKitsunePosterSettings" pos="400, 220" width="380" height="554" controller="KitsunePosters.KitsunePosterSettings, KitsunePosters" cursor_area="true">
+		<window name="windowKitsunePosterSettings" pos="400, 220" width="380" height="572" controller="KitsunePosters.KitsunePosterSettings, KitsunePosters" cursor_area="true">
 			<rect name="header" height="43" depth="1">
 				<headerbg />
 				<sprite depth="2" name="windowIcon" style="icon32px" pos="4,-5" sprite="ui_game_symbol_paint_brush"/>
-				<label style="header.name" text="POSTER SETTINGS" width="300" />
+				<label style="header.name" text="POSTER SETTINGS" text_key="kpostersTitle" width="300" />
 			</rect>
-			<rect name="content" pos="0,-46" height="464" depth="1">
-				<sprite depth="8" name="backgroundMain" sprite="menu_empty3px" pos="0,0" width="380" height="464" color="[black]" type="sliced" fillcenter="false" />
+			<rect name="content" pos="0,-46" height="482" depth="1">
+				<sprite depth="8" name="backgroundMain" sprite="menu_empty3px" pos="0,0" width="380" height="482" color="[black]" type="sliced" fillcenter="false" />
 				<sprite color="[darkGrey]" type="sliced" />
 
 				<rect name="toggleRow" depth="3" pos="6,-6" height="38">
 					<button name="btnToggle" sprite="menu_empty" width="368" height="38" defaultcolor="[mediumGrey]" hoversprite="ui_game_select_row" hovercolor="[white]" type="sliced"/>
-					<label depth="4" name="toggleLabel" pos="12,-8" width="280" height="24" font_size="24" text="Show poster images on this PC"/>
+					<label depth="4" name="toggleLabel" pos="12,-8" width="280" height="24" font_size="24" text="Show poster images on this PC" text_key="kpostersShowImages"/>
 					<label depth="4" name="toggleState" pos="290,-8" width="70" height="24" font_size="24" justify="right" text="[00E676]ON[-]"/>
 				</rect>
 
 				<rect name="uploadsRow" depth="3" pos="6,-50" height="38">
 					<button name="btnUploads" sprite="menu_empty" width="368" height="38" defaultcolor="[mediumGrey]" hoversprite="ui_game_select_row" hovercolor="[white]" type="sliced"/>
-					<label depth="4" name="uploadsLabel" pos="12,-8" width="280" height="24" font_size="24" text="Players' own pictures"/>
+					<label depth="4" name="uploadsLabel" pos="12,-8" width="280" height="24" font_size="24" text="Players' own pictures" text_key="kpostersPlayerPictures"/>
 					<label depth="4" name="uploadsState" pos="290,-8" width="70" height="24" font_size="24" justify="right" text="[00E676]ON[-]"/>
 				</rect>
 
-				<label depth="4" pos="8,-98" width="364" height="18" font_size="18" color="140,140,140,255" text="SITE ALLOWLIST"/>
-				<label depth="4" name="status" pos="8,-122" width="364" height="22" font_size="22" color="200,200,200,255" text="Asking the server..."/>
+				<label depth="4" pos="8,-98" width="364" height="18" font_size="18" color="140,140,140,255" text="SITE ALLOWLIST" text_key="kpostersAllowlist"/>
+				<label depth="4" name="status" pos="8,-122" width="364" height="22" font_size="22" color="200,200,200,255" text="Asking the server..." text_key="kpostersAsking"/>
 
 				<label depth="4" name="row0" pos="16,-150" width="290" height="22" font_size="22" text=""/>
 				<label depth="4" name="row1" pos="16,-176" width="290" height="22" font_size="22" text=""/>
@@ -54,17 +54,17 @@
 				<textfield name="siteInput" pos="6,-360" width="254" height="34" font_size="24" character_limit="100" clear_button="true" virtual_keyboard_prompt="vkPromptSignText"/>
 				<rect depth="3" pos="266,-360" height="34">
 					<button name="btnAdd" sprite="menu_empty" width="108" height="34" defaultcolor="[mediumGrey]" hoversprite="ui_game_select_row" hovercolor="[white]" type="sliced"/>
-					<label depth="4" pos="0,-6" width="108" height="22" justify="center" font_size="22" text="Allow site"/>
+					<label depth="4" pos="0,-6" width="108" height="22" justify="center" font_size="22" text="Allow site" text_key="kpostersAllowSite"/>
 				</rect>
 
 				<rect depth="3" pos="6,-400" height="30">
 					<button name="btnAllowAll" sprite="menu_empty" width="368" height="30" defaultcolor="[mediumGrey]" hoversprite="ui_game_select_row" hovercolor="[white]" type="sliced"/>
-					<label depth="4" pos="0,-4" width="368" height="22" justify="center" font_size="22" text="Allow every site"/>
+					<label depth="4" pos="0,-4" width="368" height="22" justify="center" font_size="22" text="Allow every site" text_key="kpostersAllowEvery"/>
 				</rect>
 
-				<label depth="4" name="hint" pos="8,-436" width="364" height="26" font_size="20" color="170,170,170,255" text=""/>
+				<label depth="4" name="hint" pos="8,-436" width="364" height="42" font_size="20" color="170,170,170,255" text=""/>
 			</rect>
-			<rect name="btnClose" depth="3" pos="0,-512" height="42">
+			<rect name="btnClose" depth="3" pos="0,-530" height="42">
 				<sprite depth="8" name="backgroundMain" sprite="menu_empty3px" color="[black]" type="sliced" fillcenter="false" />
 				<sprite depth="2" name="background" pos="3,-3" sprite="menu_empty" width="374" height="36" color="[darkGrey]" type="sliced" />
 				<rect depth="3" pos="0,0" height="42">

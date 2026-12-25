@@ -105,6 +105,7 @@ namespace KitsunePosters
             string blockName = __instance.Parent?.TeData?.Block?.GetBlockName();
             if (PosterBlocks.IsPoster(blockName))
             {
+                // The menu looks its name up as "blockcommand_TEFeatureSignable:kposters".
                 _addCallback(new BlockActivationCommand("kposters", "wrench", _enabled: true),
                     TileEntityComposite.EBlockCommandOrder.Normal, __instance.FeatureData);
             }
@@ -229,6 +230,7 @@ namespace KitsunePosters
             }
             PosterRegistry.Track(__instance);
             PosterSurface.BindTextMaterial(meshes);
+            ShowBlockedNote(meshes);
             bool graffiti = PosterBlocks.IsGraffiti(blockName);
 
             var world = GameManager.Instance.World;
@@ -255,35 +257,24 @@ namespace KitsunePosters
             var layout = PosterTiling.Compute(world, pos);
             PosterSurface.HideText(meshes);
 
-            // "flip" next to the URL turns the image half round, for when the
-            // uprighting gets it wrong and the block can't be rotated another
-            // way (multi-block posters have simple rotations only). Not on a
-            // tiled cell: it would turn in place and scramble the mural.
-            if (!layout.Tiled && PosterUrl.HasFlip(__instance.signText?.Text))
-            {
-                roll += 180f;
-                PosterSurface.SetRoll(meshes, roll);
-            }
-
-            // The image fills the board's face, less a lip: 6 cm off the short
-            // side and the long side in proportion, so a 9:16 board shows a
-            // 9:16 face. Falls back to the block extent should a model ever
-            // lack its Board.
+            // The image fills the board's face, less an even rim on a poster.
+            // Falls back to the block extent should a model ever lack its Board.
             float faceW, faceH;
-            if (PosterSurface.TryGetBoardSize(meshes, out faceW, out faceH))
-            {
-                float lip = 1f - 0.06f / UnityEngine.Mathf.Min(faceW, faceH);
-                faceW *= lip;
-                faceH *= lip;
-            }
-            else
+            if (!PosterSurface.TryGetBoardSize(meshes, out faceW, out faceH))
             {
                 var block = __instance.Parent.TeData.Block;
                 faceW = block.isMultiBlock ? block.multiBlockPos.dim.x : 1f;
                 faceH = block.isMultiBlock ? block.multiBlockPos.dim.y : 1f;
-                faceW -= 0.08f;
-                faceH -= 0.08f;
             }
+            if (!graffiti)
+            {
+                faceW -= 2f * PosterSurface.Rim;
+                faceH -= 2f * PosterSurface.Rim;
+            }
+
+            // "90", "180", "270" or "flip" next to the URL. A mural turns as one
+            // picture, so its turn comes from the group.
+            int turn = layout.Tiled ? layout.Turn : PosterUrl.ExtractTurn(__instance.signText?.Text);
 
             var mode = PosterUrl.ExtractMode(__instance.signText?.Text);
             PosterTextureManager.Get(url, tex =>
@@ -298,9 +289,27 @@ namespace KitsunePosters
                     PosterSurface.Clear(meshes);
                     return;
                 }
-                PosterSurface.Apply(meshes, tex, faceW, faceH, layout, mode, roll, graffiti);
+                PosterSurface.Apply(meshes, tex, faceW, faceH, layout, mode, roll, turn, graffiti);
             });
             NudgeOthers(world, pos, layout);
+        }
+
+        /// <summary>"[blocked: host]" on the board, in this player's language. Only what's drawn changes.</summary>
+        private static void ShowBlockedNote(SmartTextMesh[] _meshes)
+        {
+            foreach (var mesh in _meshes)
+            {
+                if (mesh == null)
+                {
+                    continue;
+                }
+                string text = mesh.UnwrappedText;
+                string shown = PosterText.Board(text);
+                if (shown != text)
+                {
+                    mesh.UnwrappedText = shown;
+                }
+            }
         }
 
         private static readonly System.Collections.Generic.HashSet<Vector3i> loggedMismatch = new System.Collections.Generic.HashSet<Vector3i>();
@@ -370,6 +379,26 @@ namespace KitsunePosters
 
     public static class PosterUrl
     {
+        /// <summary>
+        /// The sign text cut at spaces and line breaks. The wide space
+        /// (U+3000) counts too: it's what a Japanese keyboard types.
+        /// </summary>
+        private static string[] Words(string _text) => _text.Split(' ', '\n', '\r', '\t', '\u3000');
+
+        /// <summary>A word in lower case, with wide letters and digits made ordinary ones.</summary>
+        private static string Keyword(string _word)
+        {
+            var chars = _word.Trim().ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (chars[i] >= '\uFF01' && chars[i] <= '\uFF5E')
+                {
+                    chars[i] = (char)(chars[i] - 0xFEE0);
+                }
+            }
+            return new string(chars).ToLowerInvariant();
+        }
+
         /// <summary>A bare keyword next to the URL picks the fit mode.</summary>
         public static PosterFit ExtractMode(string _text)
         {
@@ -377,9 +406,9 @@ namespace KitsunePosters
             {
                 return PosterFit.Fill;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
-                switch (token.Trim().ToLowerInvariant())
+                switch (Keyword(token))
                 {
                     case "fit": return PosterFit.Fit;
                     case "stretch": return PosterFit.Stretch;
@@ -389,21 +418,27 @@ namespace KitsunePosters
             return PosterFit.Fill;
         }
 
-        /// <summary>A bare "flip" next to the URL turns the image upside down.</summary>
-        public static bool HasFlip(string _text)
+        /// <summary>
+        /// Quarter turns clockwise asked for next to the URL: "90", "180",
+        /// "270", or "flip" (the older word for 180). The first one counts.
+        /// </summary>
+        public static int ExtractTurn(string _text)
         {
             if (string.IsNullOrEmpty(_text))
             {
-                return false;
+                return 0;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
-                if (token.Trim().ToLowerInvariant() == "flip")
+                switch (Keyword(token))
                 {
-                    return true;
+                    case "90": return 1;
+                    case "180":
+                    case "flip": return 2;
+                    case "270": return 3;
                 }
             }
-            return false;
+            return 0;
         }
 
         /// <summary>First http(s) link or local image file name in the sign text, or null.</summary>
@@ -413,7 +448,7 @@ namespace KitsunePosters
             {
                 return null;
             }
-            foreach (var token in _text.Split(' ', '\n', '\r', '\t'))
+            foreach (var token in Words(_text))
             {
                 if (token.StartsWith("http://") || token.StartsWith("https://"))
                 {

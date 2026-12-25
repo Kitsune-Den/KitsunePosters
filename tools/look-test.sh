@@ -4,6 +4,9 @@
 #   POSTERS_BUILD=control sh tools/look-test.sh
 #                                    the same, but with the DLL from POSTERS_CONTROL_REF (default HEAD) as a control
 #   POSTERS_LOOK_HOURS=5,12,20 ...   other hours (default 5,6,8,12,17,20,21,22)
+#   POSTERS_LOOK_MODE=sizes ...      measure every board's place, size, rim, turns and tiling instead of the light
+#   POSTERS_LOOK_MODE=languages ...  every text in all 13 languages: names, E menu, settings window, item window
+#   POSTERS_BUILD=old ...            like control, but the whole mod folder from POSTERS_CONTROL_REF, not only the DLL
 # Builds the look driver (tools/looktest), puts it and the mod into the rig's own Mods (G:\7d2d-posters-client\Mods,
 # which load before the Steam Mods; the Steam and AppData Mods are never touched), starts the game on that data
 # folder, waits for it to quit, and copies look.log, table.csv and the pictures to G:\7d2d-posters-client\shots-<build>.
@@ -42,6 +45,12 @@ if [ "$BUILD" = "control" ]; then
   git -C "$HERE" show "$ref:KitsunePosters/KitsunePosters.dll" > "$RIG/Mods/KitsunePosters/KitsunePosters.dll"
   echo "control: KitsunePosters.dll from $ref"
 fi
+if [ "$BUILD" = "old" ]; then
+  ref="${POSTERS_CONTROL_REF:-HEAD}"
+  rm -rf "$RIG/Mods/KitsunePosters"
+  git -C "$HERE" archive "$ref" KitsunePosters | tar -x -C "$RIG/Mods"
+  echo "old: the whole mod from $ref"
+fi
 # The version in the log says which build ran.
 sed -i "s/<Version value=\"\([^\"]*\)\"/<Version value=\"\1-$BUILD\"/" "$RIG/Mods/KitsunePosters/ModInfo.xml"
 mkdir -p "$RIG/Mods/zz_PostersLook"
@@ -56,6 +65,7 @@ ours() {
 }
 
 ( cd "$GAME" && POSTERS_LOOK='G:\7d2d-posters-client\shots' POSTERS_LOOK_HOURS="${POSTERS_LOOK_HOURS:-5,6,8,12,17,20,21,22}" \
+    POSTERS_LOOK_MODE="${POSTERS_LOOK_MODE:-light}" \
     ./7DaysToDie.exe -logfile "G:\7d2d-posters-client\logs\client.txt" \
     '-UserDataFolder=G:\7d2d-posters-client' -skipintro -SkipNewsScreen=true -noeac </dev/null & )
 i=0

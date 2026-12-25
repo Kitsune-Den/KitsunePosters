@@ -21,27 +21,47 @@ public static class BuildPosters
     private const float Thickness = 0.04f;
     private const float BoardSide = 1f; // +1: flush against +Z; -1: flush against -Z
 
-    // Board width and height in metres, block-sized unless noted. The portrait
-    // boards sit centred in their block volume (MultiBlockDim in blocks.xml):
-    // 3:4, 9:16 and 2:3 one block wide in 1x2, the small 2:3 in a single
-    // block, the large 2:3 filling 2x3.
-    private static readonly (string name, float w, float h)[] Sizes =
+    // Every board keeps 1 cm clear of its block edge and shows a 3 cm rim all
+    // the way round the image (Rim here and in PosterSurface.cs must agree).
+    private const float Gap = 0.01f;
+    private const float Rim = 0.03f;
+
+    // Board width and height in metres. Full() fills whole blocks, so the image
+    // can be a hair off the exact ratio; Ratio() is for the movie-poster shapes
+    // that don't fill their blocks anyway: the image is exactly that ratio and
+    // the rim goes round it. All sit centred in their block volume
+    // (MultiBlockDim and ModelOffset in blocks.xml).
+    private static readonly (string name, Vector2 board)[] Sizes =
     {
-        ("poster_1x1", 1, 1),
-        ("poster_2x2", 2, 2),
-        ("poster_3x2", 3, 2),
-        ("poster_3by4", 1, 4f / 3f),
-        ("poster_9by16", 1, 16f / 9f),
-        ("poster_2by3_small", 0.5f, 0.75f),
-        ("poster_2by3", 1, 1.5f),
-        ("poster_2by3_large", 2, 3),
+        ("poster_1x1", Full(1, 1)),
+        ("poster_2x2", Full(2, 2)),
+        ("poster_3x2", Full(3, 2)),
+        ("poster_3by4", Ratio(1f, 4f / 3f)),
+        ("poster_9by16", Ratio(1f, 16f / 9f)),
+        ("poster_2by3_small", Ratio(0.5f, 1.5f)),
+        ("poster_2by3", Ratio(1f, 1.5f)),
+        ("poster_2by3_large", Full(2, 3)),
     };
 
-    private static readonly (string name, float w, float h)[] GraffitiSizes =
+    private static Vector2 Full(float w, float h)
     {
-        ("graffiti_1x1", 1, 1),
-        ("graffiti_2x2", 2, 2),
-        ("graffiti_3x2", 3, 2),
+        return new Vector2(w - 2f * Gap, h - 2f * Gap);
+    }
+
+    private static Vector2 Ratio(float w, float heightPerWidth)
+    {
+        float image = w - 2f * (Gap + Rim);
+        return new Vector2(image + 2f * Rim, image * heightPerWidth + 2f * Rim);
+    }
+
+    // Graffiti has no rim to show, so pane and image fill the blocks to the
+    // edge: a 3x2 is the same size as six 1x1 side by side.
+    private static readonly (string name, Vector2 board)[] GraffitiSizes =
+    {
+        ("graffiti_1x1", new Vector2(1, 1)),
+        ("graffiti_2x2", new Vector2(2, 2)),
+        ("graffiti_3x2", new Vector2(3, 2)),
+        ("graffiti_2x3", new Vector2(2, 3)),
     };
 
     public static void Build()
@@ -103,31 +123,27 @@ public static class BuildPosters
         var text = new Material(Shader.Find("KitsunePosters/TextOccluded")) { name = "PosterText" };
         AssetDatabase.CreateAsset(text, Dir + "/PosterText.mat");
 
-        foreach (var (name, w, h) in Sizes)
+        foreach (var (name, size) in Sizes)
         {
-            MakePrefab(name, w, h, board, Thickness, text);
+            MakePrefab(name, size, board, Thickness, text);
         }
         // Graffiti: near-flat ghost panes; the DLL hides them once an image shows.
-        foreach (var (name, w, h) in GraffitiSizes)
+        foreach (var (name, size) in GraffitiSizes)
         {
-            MakePrefab(name, w, h, ghost, 0.02f, text, cutout);
+            MakePrefab(name, size, ghost, 0.02f, text, cutout);
         }
         WriteBundle();
     }
 
-    private static void MakePrefab(string name, float w, float h, Material mat, float thickness, Material textMat, Material cutoutMat = null)
+    private static void MakePrefab(string name, Vector2 size, Material mat, float thickness, Material textMat, Material cutoutMat = null)
     {
         var root = new GameObject(name);
-
-        // A 1 cm gap on the short side, the long side shrunk to match, so the
-        // board keeps its exact ratio (the DLL fills the image to that ratio).
-        float inset = 1f - 0.02f / Mathf.Min(w, h);
 
         var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
         board.name = "Board";
         board.transform.SetParent(root.transform, false);
         board.transform.localPosition = new Vector3(0f, 0f, BoardSide * (0.5f - thickness / 2f));
-        board.transform.localScale = new Vector3(w * inset, h * inset, thickness);
+        board.transform.localScale = new Vector3(size.x, size.y, thickness);
         var renderer = board.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = mat;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -143,7 +159,7 @@ public static class BuildPosters
         var box = root.AddComponent<BoxCollider>();
         float grip = Mathf.Max(thickness, 0.06f);
         box.center = new Vector3(0f, 0f, BoardSide * (0.5f - grip / 2f));
-        box.size = new Vector3(w * inset, h * inset, grip);
+        box.size = new Vector3(size.x, size.y, grip);
 
         // TEFeatureSignable finds this TextMesh and drives it; our DLL parents
         // the image quad to it. TextMesh reads correctly from its -Z side,
@@ -172,7 +188,7 @@ public static class BuildPosters
 
         PrefabUtility.SaveAsPrefabAsset(root, $"{Dir}/{name}.prefab");
         Object.DestroyImmediate(root);
-        Debug.Log($"[posters] prefab {name}: {w}x{h}");
+        Debug.Log($"[posters] prefab {name}: {size.x}x{size.y}");
     }
 
     private static void WriteBundle()
@@ -180,11 +196,11 @@ public static class BuildPosters
         var outDir = Path.GetFullPath("../../KitsunePosters/Resources");
         Directory.CreateDirectory(outDir);
         var names = new System.Collections.Generic.List<string>();
-        foreach (var (name, _, _) in Sizes)
+        foreach (var (name, _) in Sizes)
         {
             names.Add($"{Dir}/{name}.prefab");
         }
-        foreach (var (name, _, _) in GraffitiSizes)
+        foreach (var (name, _) in GraffitiSizes)
         {
             names.Add($"{Dir}/{name}.prefab");
         }
