@@ -4,8 +4,8 @@
 
 **Posters you already hung will move.** Every board two or more blocks tall was
 hanging too low on its blocks, and now sits where the blocks are. Two-high boards
-go up half a block and the big 2:3 goes up a whole block (hung upside down, they
-go down instead). If you lined one up by eye, take it down and hang it again.
+go up half a block and the big 2:3 goes up a whole block (hung upside down they
+go down instead, and hung sideways they go left or right). If you lined one up by eye, take it down and hang it again.
 
 **Update the server and every player together.** There are new blocks and models, so
 1.5.2 and 1.6.0 don't mix.
