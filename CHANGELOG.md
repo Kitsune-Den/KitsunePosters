@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 (unreleased)
+## 1.6.0 (2026-12-25)
 
 **Posters you already hung will move.** Every board two or more blocks tall was
 hanging too low on its blocks, and now sits where the blocks are. Two-high boards

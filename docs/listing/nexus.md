@@ -77,4 +77,4 @@ The folder should be `Mods/KitsunePosters/ModInfo.xml`. Unzipping can add an ext
 - GIFs show their still frame. Animated posters are on the roadmap, not in this release.
 - Albums show their cover image. For a specific picture out of an album, copy the image's own address (right click, "Copy image address").
 
-Built for 7 Days to Die V3.4. Part of the Kitsune Den mod family.
+Built for 7 Days to Die V3.5, also runs on V3.4 and V3.2. Part of the Kitsune Den mod family.

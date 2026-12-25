@@ -97,7 +97,7 @@ The graffiti blocks (paper + glue) are the decal variant, in the block-sized sha
 
 The bundle lands in `KitsunePosters/Resources/KitsunePosters.unity3d`; blocks reference it as `#@modfolder:Resources/KitsunePosters.unity3d?poster_1x1`. Prefabs are modelled round their centre. The game centres a multi-block's model across its width but hangs it from the middle of the BOTTOM block (`BlockShapeModelEntity.GetRotatedOffset` never looks at the height), so every tall block needs `ModelOffset` `0,<0.5 + (height - 1) / 2>,0`: `0,1,0` two high, `0,1.5,0` three high. It turns with the block. `POSTERS_LOOK_MODE=sizes sh tools/look-test.sh` measures all of this in the real client. If the board hangs on the wrong face in game, flip `BoardSide` in `BuildPosters.cs`.
 
-## Status: 1.5.2 released, 1.6.0 waiting for release
+## Status: 1.6.0 released
 
 Confirmed in game (2026-10-26 playtest): board renders frameless and faces the player, E/focus works (collider root tagged `T_Block`), images download, fill the board (centre crop) and shade with world lighting, imgur page/gallery/album links and giphy links resolve, long URLs fit the edit window.
 
